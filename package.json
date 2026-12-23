@@ -1,0 +1,13 @@
+{
+  "name": "schemesaathi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SchemeSaathi - AI-powered government welfare scheme discovery platform (SDG 1: No Poverty)",
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "build": "npm --prefix frontend run build",
+    "install:all": "npm --prefix frontend install && npm --prefix backend install",
+    "seed": "npm --prefix backend run seed"
+  }
+}
