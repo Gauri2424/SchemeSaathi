@@ -29,7 +29,7 @@ async function getDocuments(req, res, next) {
 async function updateDocumentStatus(req, res, next) {
   try {
     if (!isDbConnected()) {
-      return res.status(503).json({ message: 'MongoDB not connected; checklist persists locally in Demo Mode.' });
+      return res.status(503).json({ message: 'Unable to sync checklist right now. Your changes stay saved on this device.' });
     }
     const docId = cleanString(req.params.id || '', 80);
     const schemeId = cleanString(req.body.schemeId || '', 60);

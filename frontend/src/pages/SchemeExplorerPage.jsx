@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, RotateCcw } from 'lucide-react';
+import { Search, RotateCcw } from 'lucide-react';
 import { useAppData } from '../contexts/AppDataContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useDebounce } from '../hooks/useDebounce';
@@ -56,91 +56,74 @@ export default function SchemeExplorerPage() {
     setSearchParams({});
   };
 
+  const hasFilters = query || level !== 'All' || category !== 'All';
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-ink">{t.explorer.title}</h1>
-          <p className="mt-1 text-sm text-ink-muted">{t.explorer.subtitle}</p>
+          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">{t.explorer.title}</h1>
+          <p className="mt-1.5 text-base text-ink-muted">{t.explorer.subtitle}</p>
         </div>
-        <div className="rounded-xl bg-secondary px-3.5 py-1.5 text-xs font-semibold text-primary-dark">
-          {t.explorer.showing} {filtered.length} {t.explorer.schemes}
-        </div>
+        <span className="text-sm font-medium text-ink-subtle">
+          {t.explorer.showing} <strong className="text-ink">{filtered.length}</strong> {t.explorer.schemes}
+        </span>
       </div>
 
-      {/* Filters Card */}
-      <div className="card p-4 space-y-4">
-        <div className="grid gap-3 md:grid-cols-12">
-          <div className="relative md:col-span-6">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
+      {/* Simple, Clean Search & Filter Bar */}
+      <div className="card space-y-5 p-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-subtle" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.explorer.searchPlaceholder}
-              className="input-field pl-9"
+              className="input-field pl-12"
             />
           </div>
 
-          <div className="md:col-span-3">
-            <select
-              aria-label="Filter by government level"
-              value={level}
-              onChange={(e) => setLevel(e.target.value)}
-              className="input-field"
-            >
-              <option value="All">{t.explorer.allLevels}</option>
-              <option value="Central">{t.common.central}</option>
-              <option value="Maharashtra">{t.common.maharashtra}</option>
-            </select>
-          </div>
-
-          <div className="flex gap-2 md:col-span-3">
-            <select
-              aria-label="Filter by category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="input-field"
-            >
-              <option value="All">{t.explorer.allCategories}</option>
-              {SCHEME_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={resetFilters}
-              title={t.common.reset}
-              className="inline-flex h-[42px] shrink-0 items-center justify-center rounded-xl border border-[#CFDCD5] bg-white px-3 text-ink-muted hover:border-primary hover:text-primary"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
+          <div className="inline-flex rounded-2xl bg-canvas p-1.5">
+            {[
+              { value: 'All', label: 'All' },
+              { value: 'Central', label: t.common.central },
+              { value: 'Maharashtra', label: t.common.maharashtra },
+            ].map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setLevel(item.value)}
+                className={`rounded-xl px-4 py-2 text-sm font-medium transition-colors ${
+                  level === item.value
+                    ? 'bg-white text-primary shadow-sm'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Category Filter Chips */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            Quick Filters:
-          </span>
           <button
             type="button"
             onClick={() => setCategory('All')}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+            className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
               category === 'All'
                 ? 'bg-primary text-white'
                 : 'bg-canvas text-ink-muted hover:bg-secondary/60'
             }`}
           >
-            All
+            All Categories
           </button>
           {SCHEME_CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                 category === cat
                   ? 'bg-primary text-white'
                   : 'bg-canvas text-ink-muted hover:bg-secondary/60'
@@ -149,22 +132,32 @@ export default function SchemeExplorerPage() {
               {cat}
             </button>
           ))}
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-primary hover:bg-secondary/50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t.common.reset}
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Results */}
+      {/* Roomy 2-Column Grid */}
       {loadingSchemes ? (
         <LoadingSpinner label={t.common.loading} />
       ) : filtered.length === 0 ? (
-        <div className="card p-12 text-center">
-          <p className="text-sm font-medium text-ink-muted">{t.explorer.noResults}</p>
-          <button type="button" onClick={resetFilters} className="btn-secondary mt-4">
+        <div className="card p-14 text-center">
+          <p className="text-base font-medium text-ink-muted">{t.explorer.noResults}</p>
+          <button type="button" onClick={resetFilters} className="btn-secondary mt-5">
             <RotateCcw className="h-4 w-4" />
             {t.common.reset}
           </button>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2">
           {filtered.map((scheme) => (
             <SchemeCard key={scheme.schemeId} scheme={scheme} />
           ))}

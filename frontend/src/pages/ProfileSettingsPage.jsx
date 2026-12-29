@@ -8,7 +8,7 @@ import { INDIAN_STATES, MAHARASHTRA_DISTRICTS } from '../utils/schemesData';
 export default function ProfileSettingsPage() {
   const { profile, updateProfile, resetProfile, isAuthenticated } = useAuth();
   const { t, language, setLanguage, languages } = useLanguage();
-  const { clearActivity, backendOnline, dbConnected } = useAppData();
+  const { clearActivity } = useAppData();
 
   const [form, setForm] = useState({
     name: profile.name || '',
@@ -35,13 +35,13 @@ export default function ProfileSettingsPage() {
 
   const handleDeleteAccount = async () => {
     const confirmed = window.confirm(
-      'This will delete your local profile data and (if signed in) your account on the backend. Continue?'
+      'This will delete your saved profile, bookmarks, and checklists. Continue?'
     );
     if (!confirmed) return;
     clearActivity();
     await resetProfile();
     setForm({
-      name: 'Citizen Guest',
+      name: 'Guest',
       state: 'Maharashtra',
       district: 'Pune',
       ageRange: '18-25',
@@ -76,7 +76,7 @@ export default function ProfileSettingsPage() {
             <div>
               <h2 className="font-display text-base font-semibold text-ink">Citizen Profile</h2>
               <p className="text-xs text-ink-subtle">
-                {isAuthenticated ? 'Signed in (syncs with MongoDB)' : 'Guest Demo Mode (stored locally in your browser)'}
+                {isAuthenticated ? 'Signed in to your account' : 'Browsing as guest (saved on this device)'}
               </p>
             </div>
           </div>
@@ -247,11 +247,11 @@ export default function ProfileSettingsPage() {
             ))}
           </div>
 
-          {/* Privacy & System Status */}
+          {/* Privacy */}
           <div className="card p-5 space-y-3">
             <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-ink">
               <ShieldCheck className="h-4 w-4 text-primary" />
-              Privacy & System Status
+              Privacy Settings
             </h3>
             <label className="flex cursor-pointer items-center justify-between text-xs text-ink-muted">
               <span>Track recently viewed schemes</span>
@@ -265,7 +265,7 @@ export default function ProfileSettingsPage() {
               />
             </label>
             <label className="flex cursor-pointer items-center justify-between text-xs text-ink-muted">
-              <span>Mask accidental 12-digit ID numbers</span>
+              <span>Automatically hide accidental ID numbers</span>
               <input
                 type="checkbox"
                 checked={profile.privacy?.anonymizeAiQueries !== false}
@@ -275,10 +275,6 @@ export default function ProfileSettingsPage() {
                 className="h-4 w-4 rounded border-[#CFDCD5] text-primary focus:ring-primary"
               />
             </label>
-            <div className="rounded-xl bg-canvas p-3 text-[11px] text-ink-muted">
-              <p><strong>Backend API:</strong> {backendOnline ? 'Connected' : 'Offline (Local Demo Mode)'}</p>
-              <p className="mt-0.5"><strong>MongoDB:</strong> {dbConnected ? 'Connected' : 'Not Connected (In-Memory / Browser)'}</p>
-            </div>
           </div>
 
           {/* Danger Zone */}

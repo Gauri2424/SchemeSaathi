@@ -5,16 +5,19 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    font-size: 16px;
   }
 
   body {
-    background-color: #f7faf9;
+    background-color: #f5f9f7;
     color: #26332b;
     font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+    line-height: 1.6;
   }
 
   h1, h2, h3, h4 {
     font-family: 'Poppins', 'Noto Sans Devanagari', 'Inter', sans-serif;
+    letter-spacing: -0.01em;
   }
 
   button:focus-visible,
@@ -29,46 +32,46 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-primary-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-primary-dark hover:shadow active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-primary/25 bg-white px-5 py-2.5 text-sm font-semibold text-primary transition-all duration-150 hover:border-primary hover:bg-secondary/50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-[#CFE0D9] bg-white px-5 py-3 text-sm font-semibold text-ink transition-all duration-150 hover:border-primary hover:bg-secondary/50 hover:text-primary-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-ink transition-all duration-150 hover:bg-accent-dark hover:text-white active:scale-[0.99];
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3 text-sm font-semibold text-ink shadow-sm transition-all duration-150 hover:bg-accent-dark hover:text-white active:scale-[0.99];
   }
 
   .card {
-    @apply rounded-2xl border border-[#DCE6E1] bg-white shadow-card transition-all duration-200;
+    @apply rounded-3xl border border-[#E5EDE9] bg-white shadow-[0_2px_12px_rgba(38,51,43,0.04)] transition-all duration-200;
   }
 
   .card-hover {
-    @apply card hover:border-primary/35 hover:shadow-card-hover;
+    @apply card hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_12px_28px_-8px_rgba(8,127,112,0.12)];
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-[#CFDCD5] bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle/80 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15;
+    @apply w-full rounded-2xl border border-[#D4E2DC] bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-subtle/75 transition-colors focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10;
   }
 
   .label-text {
-    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-muted;
+    @apply mb-2 block text-sm font-medium text-ink;
   }
 }
 
-/* Custom subtle scrollbars */
+/* Gentle scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f6f4;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #bdd2c9;
+  background: #c7d9d1;
   border-radius: 9999px;
 }
 

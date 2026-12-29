@@ -22,7 +22,7 @@ export default function HeroIllustration() {
         <circle cx="140" cy="70" r="5" fill="#F4A340" />
         <circle cx="157" cy="70" r="5" fill="#DDF3EB" />
         <text x="175" y="75" fontFamily="Poppins, sans-serif" fontSize="13" fontWeight="600" fill="#FFFFFF">
-          SchemeSaathi AI Guide
+          SchemeSaathi Guide
         </text>
 
         {/* Citizen prompt bubble */}
@@ -88,7 +88,7 @@ export default function HeroIllustration() {
         {/* Bottom caption pill */}
         <rect x="135" y="338" width="250" height="34" rx="17" fill="#087F70" />
         <text x="260" y="359" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="11" fontWeight="600" fill="#FFFFFF">
-          SDG 1 • Equitable Digital Access
+          Central &amp; Maharashtra Schemes
         </text>
       </svg>
     </div>

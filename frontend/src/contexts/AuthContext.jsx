@@ -4,7 +4,7 @@ import { api } from '../services/api';
 const AuthContext = createContext(null);
 
 const DEFAULT_PROFILE = {
-  name: 'Citizen Guest',
+  name: 'Guest',
   email: '',
   preferredLanguage: 'en',
   state: 'Maharashtra',

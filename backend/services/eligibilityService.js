@@ -63,7 +63,7 @@ function evaluateEligibility(scheme, answers = {}) {
     explanation,
     officialReference: scheme.officialSourceUrl,
     disclaimer:
-      'This is an AI-assisted preliminary assessment. Final eligibility is determined by the concerned government department.',
+      'This is a preliminary check only. Final eligibility is determined by the concerned government department.',
     checkedAt: new Date().toISOString(),
   };
 }

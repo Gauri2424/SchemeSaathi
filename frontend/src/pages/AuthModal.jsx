@@ -30,8 +30,8 @@ export default function AuthModal() {
     } catch (err) {
       setError(
         backendOnline
-          ? err.message || 'Authentication failed.'
-          : 'Backend server is offline. You can continue using SchemeSaathi in full Guest Demo Mode without signing in.'
+          ? err.message || 'Sign in failed. Please check your details.'
+          : 'Unable to reach the server right now. Please try again shortly or continue as a guest.'
       );
     } finally {
       setSubmitting(false);
@@ -55,14 +55,14 @@ export default function AuthModal() {
         <h2 className="mt-4 font-display text-xl font-bold text-ink">
           {mode === 'login' ? 'Sign in to SchemeSaathi' : 'Create your Citizen Account'}
         </h2>
-        <p className="mt-1 text-xs text-ink-muted">
-          Optional sign-in syncs saved schemes and checklists with MongoDB when the backend server is running.
+        <p className="mt-1 text-sm text-ink-muted">
+          Sign in to save your bookmarked schemes and document checklists across devices.
         </p>
 
         {!backendOnline && (
           <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-accent-soft px-3 py-2.5 text-xs text-amber-950">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-            <span>Backend API is not detected right now. Guest Demo Mode keeps all your progress locally in your browser.</span>
+            <span>Sign-in is temporarily unavailable. You can still browse all schemes and save checklists in this browser.</span>
           </div>
         )}
 

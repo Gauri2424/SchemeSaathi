@@ -286,8 +286,8 @@ export default function LandingPage() {
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-subtle">
-            <span>© {new Date().getFullYear()} SchemeSaathi — Generative AI Capstone Project (SDG 1).</span>
-            <span>Contact: schemesaathi-capstone@example.org (Academic Demo)</span>
+            <span>© {new Date().getFullYear()} SchemeSaathi. All rights reserved.</span>
+            <span>Contact: support@schemesaathi.in</span>
           </div>
         </div>
       </footer>

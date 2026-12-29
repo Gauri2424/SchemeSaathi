@@ -18,7 +18,7 @@ async function getSaved(req, res, next) {
 async function saveScheme(req, res, next) {
   try {
     if (!isDbConnected()) {
-      return res.status(503).json({ message: 'MongoDB not connected; saved schemes persist locally in Demo Mode.' });
+      return res.status(503).json({ message: 'Unable to save right now. Please try again later.' });
     }
     const schemeId = cleanString(req.body.schemeId || '', 60);
     const scheme = await getSchemeById(schemeId);
@@ -38,7 +38,7 @@ async function saveScheme(req, res, next) {
 async function removeSaved(req, res, next) {
   try {
     if (!isDbConnected()) {
-      return res.status(503).json({ message: 'MongoDB not connected.' });
+      return res.status(503).json({ message: 'Service temporarily unavailable. Please try again later.' });
     }
     const schemeId = cleanString(req.params.id || '', 60);
     await SavedScheme.deleteOne({ userId: req.user.id, schemeId });

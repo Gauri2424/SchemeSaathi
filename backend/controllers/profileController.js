@@ -9,7 +9,7 @@ const { cleanString, normalizeLanguage } = require('../utils/sanitize');
 
 async function getProfile(req, res, next) {
   try {
-    if (!isDbConnected()) return res.status(503).json({ message: 'MongoDB not connected.' });
+    if (!isDbConnected()) return res.status(503).json({ message: 'Account service is temporarily unavailable.' });
     const user = await User.findById(req.user.id);
     if (!user) return res.status(404).json({ message: 'User not found.' });
     return res.json({ user: publicUser(user) });
@@ -20,7 +20,7 @@ async function getProfile(req, res, next) {
 
 async function updateProfile(req, res, next) {
   try {
-    if (!isDbConnected()) return res.status(503).json({ message: 'MongoDB not connected.' });
+    if (!isDbConnected()) return res.status(503).json({ message: 'Account service is temporarily unavailable.' });
     const allowed = {};
     if (req.body.name) allowed.name = cleanString(req.body.name, 100);
     if (req.body.state) allowed.state = cleanString(req.body.state, 80);
@@ -53,7 +53,7 @@ async function updateProfile(req, res, next) {
 
 async function deleteAccount(req, res, next) {
   try {
-    if (!isDbConnected()) return res.status(503).json({ message: 'MongoDB not connected.' });
+    if (!isDbConnected()) return res.status(503).json({ message: 'Account service is temporarily unavailable.' });
     const userId = req.user.id;
     await Promise.all([
       SavedScheme.deleteMany({ userId }),

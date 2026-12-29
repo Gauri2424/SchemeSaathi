@@ -250,9 +250,9 @@ export function localFindSchemes({ query = '', profile = {}, language = 'en' }) 
   const results = (scored.length > 0 ? scored : VERIFIED_SCHEMES.slice(0, 4).map((s) => scoreAndAssessScheme(s, query, extracted))).slice(0, 6);
 
   const summaryByLang = {
-    en: `Analyzed ${VERIFIED_SCHEMES.length} verified Central & Maharashtra government schemes using Demo Mode RAG matching. Results below are preliminary and should be confirmed on the respective official portals.`,
-    hi: `डेमो मोड में ${VERIFIED_SCHEMES.length} सत्यापित केंद्र व महाराष्ट्र योजनाओं से मिलान किया गया है। नीचे दिए गए परिणाम प्रारंभिक हैं — अंतिम पुष्टि आधिकारिक पोर्टल पर करें।`,
-    mr: `डेमो मोडमध्ये ${VERIFIED_SCHEMES.length} पडताळलेल्या केंद्र व महाराष्ट्र योजनांशी जुळवणी केली आहे. खालील निकाल प्राथमिक आहेत — अंतिम खात्री अधिकृत पोर्टलवर करा.`,
+    en: `Checked ${VERIFIED_SCHEMES.length} verified Central & Maharashtra government schemes. Results below are preliminary — please confirm final rules on the official portal.`,
+    hi: `${VERIFIED_SCHEMES.length} सत्यापित केंद्र व महाराष्ट्र योजनाओं से मिलान किया गया है। नीचे दिए गए परिणाम प्रारंभिक हैं — अंतिम पुष्टि आधिकारिक पोर्टल पर करें।`,
+    mr: `${VERIFIED_SCHEMES.length} पडताळलेल्या केंद्र व महाराष्ट्र योजनांशी जुळवणी केली आहे. खालील निकाल प्राथमिक आहेत — अंतिम खात्री अधिकृत पोर्टलवर करा.`,
   };
 
   return {
@@ -330,7 +330,7 @@ export function localCheckEligibility(scheme, answers = {}) {
     explanation,
     officialReference: scheme.officialSourceUrl,
     disclaimer:
-      'This is an AI-assisted preliminary assessment. Final eligibility is determined by the concerned government department.',
+      'This is a preliminary check only. Final eligibility is determined by the concerned government department.',
     checkedAt: new Date().toISOString(),
   };
 }
@@ -340,20 +340,20 @@ export function localExplainScheme(scheme, language = 'en') {
     return {
       mode: 'demo',
       language,
-      text: `**${scheme.name} — सरल भाषा में:**\n\n${scheme.descriptionHi || scheme.description}\n\n• **प्रमुख लाभ:** ${scheme.shortBenefit}\n• **कौन आवेदन कर सकता है:** ${scheme.targetBeneficiaries.join(', ')}\n• **ज़रूरी दस्तावेज़:** ${scheme.requiredDocuments.slice(0, 4).map((d) => d.name).join(', ')}\n• **कहाँ आवेदन करें:** आधिकारिक पोर्टल ${scheme.officialApplicationUrl}\n\n*नोट: यह डेमो मोड में तैयार सरल सारांश है। अंतिम नियम आधिकारिक वेबसाइट पर सत्यापित करें।*`,
+      text: `**${scheme.name} — सरल भाषा में:**\n\n${scheme.descriptionHi || scheme.description}\n\n• **प्रमुख लाभ:** ${scheme.shortBenefit}\n• **कौन आवेदन कर सकता है:** ${scheme.targetBeneficiaries.join(', ')}\n• **ज़रूरी दस्तावेज़:** ${scheme.requiredDocuments.slice(0, 4).map((d) => d.name).join(', ')}\n• **कहाँ आवेदन करें:** आधिकारिक पोर्टल ${scheme.officialApplicationUrl}\n\n*नोट: अंतिम नियम और पात्रता संबंधित आधिकारिक वेबसाइट पर जांचें।*`,
     };
   }
   if (language === 'mr') {
     return {
       mode: 'demo',
       language,
-      text: `**${scheme.name} — सोप्या भाषेत:**\n\n${scheme.descriptionMr || scheme.description}\n\n• **मुख्य लाभ:** ${scheme.shortBenefit}\n• **कोण अर्ज करू शकतो:** ${scheme.targetBeneficiaries.join(', ')}\n• **महत्त्वाची कागदपत्रे:** ${scheme.requiredDocuments.slice(0, 4).map((d) => d.name).join(', ')}\n• **कुठे अर्ज करावा:** अधिकृत पोर्टल ${scheme.officialApplicationUrl}\n\n*टीप: हा डेमो मोडमधील सोपा सारांश आहे. अंतिम नियम अधिकृत वेबसाइटवर तपासा.*`,
+      text: `**${scheme.name} — सोप्या भाषेत:**\n\n${scheme.descriptionMr || scheme.description}\n\n• **मुख्य लाभ:** ${scheme.shortBenefit}\n• **कोण अर्ज करू शकतो:** ${scheme.targetBeneficiaries.join(', ')}\n• **महत्त्वाची कागदपत्रे:** ${scheme.requiredDocuments.slice(0, 4).map((d) => d.name).join(', ')}\n• **कुठे अर्ज करावा:** अधिकृत पोर्टल ${scheme.officialApplicationUrl}\n\n*टीप: अंतिम नियम व पात्रता अधिकृत वेबसाइटवर तपासा.*`,
     };
   }
   return {
     mode: 'demo',
     language: 'en',
-    text: `**${scheme.name} — Explained Simply:**\n\n${scheme.description}\n\n• **Main Benefit:** ${scheme.shortBenefit}\n• **Who It Helps:** ${scheme.targetBeneficiaries.join(', ')}\n• **Key Documents:** ${scheme.requiredDocuments.slice(0, 4).map((d) => d.name).join(', ')}\n• **Official Portal:** ${scheme.officialApplicationUrl}\n\n*Note: Prepared in Demo Mode from verified guidelines. Always confirm current rules on the official portal.*`,
+    text: `**${scheme.name} — Explained Simply:**\n\n${scheme.description}\n\n• **Main Benefit:** ${scheme.shortBenefit}\n• **Who It Helps:** ${scheme.targetBeneficiaries.join(', ')}\n• **Key Documents:** ${scheme.requiredDocuments.slice(0, 4).map((d) => d.name).join(', ')}\n• **Official Portal:** ${scheme.officialApplicationUrl}\n\n*Note: Always confirm current rules and eligibility on the official portal.*`,
   };
 }
 
@@ -376,17 +376,17 @@ export function localChatRespond(message = '', language = 'en') {
 
   const header =
     language === 'hi'
-      ? 'सत्यापित डेटाबेस के आधार पर ये योजनाएँ आपके प्रश्न से जुड़ी हैं:'
+      ? 'आपके प्रश्न से जुड़ी कुछ प्रमुख योजनाएँ:'
       : language === 'mr'
-        ? 'पडताळलेल्या माहितीच्या आधारे पुढील योजना तुमच्या प्रश्नाशी संबंधित आहेत:'
-        : 'Based on our verified Central & Maharashtra scheme knowledge base, here are the most relevant schemes:';
+        ? 'तुमच्या प्रश्नाशी संबंधित काही प्रमुख योजना:'
+        : 'Here are the most relevant government schemes for your question:';
 
   const footer =
     language === 'hi'
-      ? '\n\n*यह डेमो मोड उत्तर है। अंतिम पात्रता और आवेदन हमेशा संबंधित आधिकारिक सरकारी पोर्टल पर सत्यापित करें।*'
+      ? '\n\n*यह प्रारंभिक जानकारी है — अंतिम पात्रता हमेशा संबंधित आधिकारिक सरकारी पोर्टल पर जांचें।*'
       : language === 'mr'
-        ? '\n\n*हे डेमो मोडमधील उत्तर आहे. अंतिम पात्रता व अर्ज नेहमी अधिकृत सरकारी पोर्टलवर तपासा.*'
-        : '\n\n*Preliminary Demo Mode guidance only — final eligibility is decided by the concerned government department.*';
+        ? '\n\n*ही प्राथमिक माहिती आहे — अंतिम पात्रता नेहमी अधिकृत सरकारी पोर्टलवर तपासा.*'
+        : '\n\n*Preliminary guidance only — final eligibility is decided by the concerned government department.*';
 
   const body = top
     .map(

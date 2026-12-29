@@ -31,7 +31,7 @@ async function register(req, res, next) {
   try {
     if (!isDbConnected()) {
       return res.status(503).json({
-        message: 'MongoDB is not connected. Continue in Guest Demo Mode or configure MONGODB_URI in backend/.env.',
+        message: 'Sign-in is temporarily unavailable. Please try again later or continue as a guest.',
       });
     }
 
@@ -69,7 +69,7 @@ async function login(req, res, next) {
   try {
     if (!isDbConnected()) {
       return res.status(503).json({
-        message: 'MongoDB is not connected. Continue in Guest Demo Mode or configure MONGODB_URI in backend/.env.',
+        message: 'Sign-in is temporarily unavailable. Please try again later or continue as a guest.',
       });
     }
 

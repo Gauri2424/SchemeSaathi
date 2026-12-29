@@ -5,16 +5,15 @@ import { useAppData } from '../contexts/AppDataContext';
 import { api } from '../services/api';
 import { localChatRespond } from '../utils/localRagEngine';
 import { isSafeHttpUrl, maskSensitiveNumbers } from '../utils/helpers';
-import ModeBanner from '../components/ModeBanner';
 
 const WELCOME_MESSAGE = {
-  en: 'Namaste! I am **Saathi AI**, your guide to Indian Central and Maharashtra government welfare schemes. Ask me about scholarships, farmers, women’s schemes, housing, required documents, or application steps.',
-  hi: 'नमस्ते! मैं **Saathi AI** हूँ — केंद्र और महाराष्ट्र सरकार की कल्याणकारी योजनाओं का आपका मार्गदर्शक। छात्रवृत्ति, किसान, महिला योजनाएँ, आवास या दस्तावेज़ों के बारे में पूछें।',
-  mr: 'नमस्कार! मी **Saathi AI** आहे — केंद्र आणि महाराष्ट्र शासनाच्या कल्याणकारी योजनांसाठी तुमचा मार्गदर्शक. शिष्यवृत्ती, शेतकरी, महिला योजना, घरकुल किंवा कागदपत्रांबद्दल विचारा.',
+  en: 'Namaste! I am Saathi. Ask me anything about Indian Central or Maharashtra government schemes, scholarships, documents, or how to apply.',
+  hi: 'नमस्ते! मैं Saathi हूँ। मुझसे केंद्र और महाराष्ट्र सरकार की योजनाओं, छात्रवृत्ति, दस्तावेज़ों या आवेदन प्रक्रिया के बारे में कुछ भी पूछें।',
+  mr: 'नमस्कार! मी Saathi आहे. मला केंद्र व महाराष्ट्र शासनाच्या योजना, शिष्यवृत्ती, कागदपत्रे किंवा अर्जाबद्दल काहीही विचारा.',
 };
 
 export default function AssistantPage() {
-  const { t, language, setLanguage } = useLanguage();
+  const { t, language } = useLanguage();
   const { backendOnline, aiMode } = useAppData();
 
   const [messages, setMessages] = useState(() => {
@@ -53,17 +52,13 @@ export default function AssistantPage() {
     setTyping(true);
 
     try {
-      let response;
-      if (backendOnline) {
-        response = await api.chat({
-          message: clean,
-          language,
-          history: nextHistory.slice(-8).map((m) => ({ role: m.role, text: m.text })),
-        });
-      } else {
-        await new Promise((r) => setTimeout(r, 450));
-        response = localChatRespond(clean, language);
-      }
+      const response = backendOnline
+        ? await api.chat({
+            message: clean,
+            language,
+            history: nextHistory.slice(-8).map((m) => ({ role: m.role, text: m.text })),
+          })
+        : await new Promise((r) => setTimeout(() => r(localChatRespond(clean, language)), 400));
 
       setMessages((prev) => [
         ...prev,
@@ -100,8 +95,7 @@ export default function AssistantPage() {
   };
 
   const clearChat = () => {
-    const reset = [{ id: 'welcome', role: 'assistant', text: WELCOME_MESSAGE[language] || WELCOME_MESSAGE.en, mode: aiMode, sources: [] }];
-    setMessages(reset);
+    setMessages([{ id: 'welcome', role: 'assistant', text: WELCOME_MESSAGE[language] || WELCOME_MESSAGE.en, mode: aiMode, sources: [] }]);
     try {
       localStorage.removeItem('ss_chat_history');
     } catch {
@@ -110,64 +104,38 @@ export default function AssistantPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <ModeBanner />
-
-      <div className="card flex h-[calc(100vh-13.5rem)] min-h-[540px] flex-col overflow-hidden">
-        {/* Chat Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5EDE9] bg-white px-5 py-4">
+    <div className="mx-auto max-w-4xl">
+      <div className="card flex h-[calc(100vh-11.5rem)] min-h-[560px] flex-col overflow-hidden">
+        {/* Clean Header */}
+        <div className="flex items-center justify-between gap-3 border-b border-[#EDF2EF] px-6 py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white">
               <Bot className="h-5 w-5" />
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-display text-base font-bold text-ink">{t.assistant.title}</h1>
-                <ModeBanner compact />
+                <h1 className="font-display text-lg font-bold text-ink">{t.assistant.title}</h1>
               </div>
               <p className="text-xs text-ink-subtle">{t.assistant.subtitle}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-lg border border-[#D4E0DA] bg-canvas p-0.5">
-              {[
-                { code: 'en', label: 'EN' },
-                { code: 'hi', label: 'हिंदी' },
-                { code: 'mr', label: 'मराठी' },
-              ].map((l) => (
-                <button
-                  key={l.code}
-                  type="button"
-                  onClick={() => setLanguage(l.code)}
-                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${
-                    language === l.code ? 'bg-primary text-white' : 'text-ink-muted hover:text-primary'
-                  }`}
-                >
-                  {l.label}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={clearChat}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4E0DA] px-3 py-1.5 text-xs font-medium text-ink-muted hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t.assistant.clearChat}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={clearChat}
+            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-ink-muted hover:bg-rose-50 hover:text-rose-700"
+          >
+            <Trash2 className="h-4 w-4" />
+            <span className="hidden sm:inline">{t.assistant.clearChat}</span>
+          </button>
         </div>
 
-        {/* Messages Feed */}
-        <div className="flex-1 space-y-4 overflow-y-auto bg-canvas/70 px-4 py-5 sm:px-6">
+        {/* Messages */}
+        <div className="flex-1 space-y-5 overflow-y-auto bg-canvas/50 px-5 py-6 sm:px-8">
           {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex items-start gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}
-            >
+            <div key={msg.id} className={`flex items-start gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
               <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
                   msg.role === 'user' ? 'bg-accent text-ink' : 'bg-secondary text-primary-dark'
                 }`}
               >
@@ -175,16 +143,16 @@ export default function AssistantPage() {
               </span>
 
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm sm:max-w-[75%] ${
+                className={`max-w-[82%] rounded-3xl px-5 py-3.5 text-[15px] leading-relaxed sm:max-w-[75%] ${
                   msg.role === 'user'
                     ? 'bg-primary text-white'
-                    : 'border border-[#DCE6E1] bg-white text-ink'
+                    : 'bg-white text-ink shadow-[0_1px_6px_rgba(38,51,43,0.06)]'
                 }`}
               >
                 <div className="whitespace-pre-line">{msg.text.replace(/\*\*/g, '')}</div>
 
                 {msg.sources?.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#E8EFEA] pt-2.5">
+                  <div className="mt-3 flex flex-wrap gap-2 border-t border-[#EFF4F1] pt-3">
                     {msg.sources.map((src) =>
                       isSafeHttpUrl(src.url) ? (
                         <a
@@ -192,7 +160,7 @@ export default function AssistantPage() {
                           href={src.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg bg-secondary-soft px-2.5 py-1 text-[11px] font-semibold text-primary-dark hover:bg-secondary"
+                          className="inline-flex items-center gap-1 rounded-full bg-secondary-soft px-3 py-1 text-xs font-medium text-primary-dark hover:bg-secondary"
                         >
                           {src.name.length > 34 ? `${src.name.slice(0, 32)}…` : src.name}
                           <ExternalLink className="h-3 w-3" />
@@ -207,10 +175,10 @@ export default function AssistantPage() {
 
           {typing && (
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-secondary text-primary-dark">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-primary-dark">
                 <Bot className="h-4 w-4" />
               </span>
-              <div className="rounded-2xl border border-[#DCE6E1] bg-white px-4 py-3">
+              <div className="rounded-3xl bg-white px-5 py-4 shadow-sm">
                 <div className="flex items-center gap-1.5">
                   <span className="h-2 w-2 animate-bounce rounded-full bg-primary [animation-delay:0ms]" />
                   <span className="h-2 w-2 animate-bounce rounded-full bg-primary [animation-delay:150ms]" />
@@ -222,47 +190,43 @@ export default function AssistantPage() {
           <div ref={bottomRef} />
         </div>
 
-        {/* Suggested Questions */}
-        <div className="border-t border-[#E5EDE9] bg-white px-4 pt-3 sm:px-6">
-          <div className="flex items-center gap-2 overflow-x-auto pb-2">
-            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-ink-subtle">
-              {t.assistant.suggestedTitle}:
-            </span>
-            {t.assistant.suggestions.map((q) => (
+        {/* Starter Question Pills */}
+        {messages.length <= 2 && (
+          <div className="flex flex-wrap gap-2 border-t border-[#EDF2EF] bg-white px-5 pt-4 sm:px-8">
+            {t.assistant.suggestions.slice(0, 4).map((q) => (
               <button
                 key={q}
                 type="button"
                 onClick={() => sendMessage(q)}
-                className="shrink-0 rounded-full border border-[#D4E0DA] bg-canvas px-3 py-1 text-xs font-medium text-ink-muted transition-colors hover:border-primary hover:bg-secondary/50 hover:text-primary-dark"
+                className="rounded-full bg-secondary-soft px-4 py-2 text-xs font-medium text-primary-dark transition-colors hover:bg-secondary"
               >
                 {q}
               </button>
             ))}
           </div>
-        </div>
+        )}
 
-        {/* Input Box */}
-        <div className="bg-white px-4 pb-4 pt-2 sm:px-6">
-          <div className="flex items-end gap-2">
-            <textarea
-              rows={1}
+        {/* Composer */}
+        <div className="bg-white p-4 sm:px-8 sm:py-5">
+          <div className="flex items-center gap-3">
+            <input
+              type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={t.assistant.placeholder}
-              className="input-field max-h-28 resize-none"
+              className="input-field rounded-full py-3.5 pl-5"
             />
             <button
               type="button"
               onClick={() => sendMessage()}
               disabled={!input.trim() || typing}
-              className="btn-primary h-[42px] shrink-0 px-4"
+              aria-label={t.assistant.send}
+              className="btn-primary h-12 w-12 shrink-0 rounded-full p-0"
             >
-              <Send className="h-4 w-4" />
-              <span className="hidden sm:inline">{t.assistant.send}</span>
+              <Send className="h-5 w-5" />
             </button>
           </div>
-          <p className="mt-1.5 text-[10px] text-ink-subtle">{t.common.disclaimerShort}</p>
         </div>
       </div>
     </div>

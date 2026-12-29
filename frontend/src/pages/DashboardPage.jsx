@@ -1,16 +1,15 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Database,
   Sparkles,
   Bookmark,
   CheckCircle2,
-  Compass,
-  CheckSquare,
-  MessageSquareText,
   ArrowRight,
   Clock,
-  Lightbulb,
+  BarChart3,
+  ChevronDown,
+  ChevronUp,
   GraduationCap,
   Sprout,
   HeartHandshake,
@@ -26,7 +25,6 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { CATEGORY_META, formatDate } from '../utils/helpers';
 import { SCHEME_CATEGORIES } from '../utils/schemesData';
 import SchemeCard from '../components/SchemeCard';
-import ModeBanner from '../components/ModeBanner';
 
 const ICON_MAP = {
   GraduationCap,
@@ -40,8 +38,9 @@ const ICON_MAP = {
 };
 
 export default function DashboardPage() {
-  const { schemes, stats, recommendedSchemes, recentlyViewed, aiMode } = useAppData();
+  const { schemes, stats, recommendedSchemes, recentlyViewed } = useAppData();
   const { t, language } = useLanguage();
+  const [showInsights, setShowInsights] = useState(false);
 
   const chartData = useMemo(
     () =>
@@ -63,87 +62,135 @@ export default function DashboardPage() {
     [recentlyViewed, schemes]
   );
 
-  const kpis = [
-    { label: t.dashboard.stats.available, value: stats.availableSchemes, icon: Database, color: '#087F70', bg: '#DDF3EB' },
-    { label: t.dashboard.stats.recommended, value: stats.recommendedSchemes, icon: Sparkles, color: '#C06C0C', bg: '#FEF3E2' },
-    { label: t.dashboard.stats.saved, value: stats.savedSchemes, icon: Bookmark, color: '#2B6CB0', bg: '#EBF4FE' },
-    { label: t.dashboard.stats.checks, value: stats.completedChecks, icon: CheckCircle2, color: '#2F855A', bg: '#E6F6EC' },
+  const statTiles = [
+    { label: t.dashboard.stats.available, value: stats.availableSchemes, icon: Database, to: '/app/explore', color: '#087F70', bg: '#DDF3EB' },
+    { label: t.dashboard.stats.recommended, value: stats.recommendedSchemes, icon: Sparkles, to: '/app/find-schemes', color: '#C06C0C', bg: '#FEF3E2' },
+    { label: t.dashboard.stats.saved, value: stats.savedSchemes, icon: Bookmark, to: '/app/saved', color: '#2B6CB0', bg: '#EBF4FE' },
+    { label: t.dashboard.stats.checks, value: stats.completedChecks, icon: CheckCircle2, to: '/app/eligibility', color: '#2F855A', bg: '#E6F6EC' },
   ];
 
-  const quickActions = [
-    { label: t.nav.finder, desc: 'Describe your situation in plain words', to: '/app/find-schemes', icon: Sparkles, tone: 'bg-primary text-white' },
-    { label: t.nav.eligibility, desc: 'Check preliminary scheme rules', to: '/app/eligibility', icon: CheckSquare, tone: 'bg-secondary text-primary-dark' },
-    { label: t.nav.explorer, desc: 'Filter Central & Maharashtra schemes', to: '/app/explore', icon: Compass, tone: 'bg-accent-soft text-amber-900' },
-    { label: t.nav.assistant, desc: 'Ask Saathi AI in EN / HI / MR', to: '/app/assistant', icon: MessageSquareText, tone: 'bg-slate-100 text-ink' },
-  ];
-
-  const tips = [
-    'Keep your bank account Aadhaar-seeded (NPCI mapped) for smooth Direct Benefit Transfer (DBT) credits.',
-    'Always verify scheme deadlines and final eligibility directly on official .gov.in or .mahait.org portals.',
-    'Never share OTPs, Aadhaar numbers, or bank passwords with unauthorized agents or websites.',
+  const quickStarts = [
+    { label: 'I am a Student', to: '/app/explore?category=Education', icon: GraduationCap },
+    { label: 'I am a Farmer', to: '/app/explore?category=Agriculture', icon: Sprout },
+    { label: "Women's Support", to: '/app/explore?category=Women%20Empowerment', icon: HeartHandshake },
+    { label: 'Health Coverage', to: '/app/explore?category=Healthcare', icon: Stethoscope },
+    { label: 'Housing Help', to: '/app/explore?category=Housing', icon: Home },
   ];
 
   return (
-    <div className="space-y-6">
-      <ModeBanner />
-
-      {/* Welcome Banner */}
-      <div className="card flex flex-col justify-between gap-4 border-primary/20 bg-white p-6 md:flex-row md:items-center">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold text-primary-dark">
-            {aiMode === 'live' ? t.common.liveAiBadge : t.common.demoModeBadge}
-          </span>
-          <h1 className="mt-2.5 font-display text-2xl font-bold text-ink">
+    <div className="space-y-10">
+      {/* Calm, Guided Hero */}
+      <section className="card overflow-hidden border-primary/15 bg-white p-7 sm:p-10">
+        <div className="max-w-2xl">
+          <h1 className="font-display text-2xl font-bold leading-snug text-ink sm:text-4xl">
             {t.dashboard.welcome}
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            {t.tagline}
+          <p className="mt-3 text-base text-ink-muted">
+            Tell us about your situation in plain words — no need to know any scheme name.
           </p>
-        </div>
-        <Link to="/app/find-schemes" className="btn-primary shrink-0 px-5 py-3">
-          <Sparkles className="h-4 w-4" />
-          {t.nav.finder}
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
 
-      {/* 4 Overview KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map((kpi) => {
-          const Icon = kpi.icon;
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link to="/app/find-schemes" className="btn-primary px-7 py-3.5 text-[15px]">
+              <Sparkles className="h-5 w-5" />
+              {t.nav.finder}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to="/app/assistant" className="btn-secondary px-6 py-3.5 text-[15px]">
+              Ask Saathi
+            </Link>
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center gap-2.5">
+            <span className="mr-1 text-xs font-medium text-ink-subtle">Quick start:</span>
+            {quickStarts.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className="inline-flex items-center gap-2 rounded-full bg-canvas px-4 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-secondary hover:text-primary-dark"
+                >
+                  <Icon className="h-4 w-4 text-primary" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 4 Clean, Clickable Stat Tiles */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {statTiles.map((stat) => {
+          const Icon = stat.icon;
           return (
-            <div key={kpi.label} className="card flex items-center justify-between p-5">
-              <div>
-                <p className="text-xs font-medium text-ink-subtle">{kpi.label}</p>
-                <p className="mt-1 font-display text-3xl font-bold text-ink">{kpi.value}</p>
-              </div>
+            <Link key={stat.label} to={stat.to} className="card-hover flex items-center gap-4 p-6">
               <span
-                className="flex h-12 w-12 items-center justify-center rounded-2xl"
-                style={{ backgroundColor: kpi.bg, color: kpi.color }}
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+                style={{ backgroundColor: stat.bg, color: stat.color }}
               >
                 <Icon className="h-6 w-6" />
               </span>
-            </div>
+              <div>
+                <p className="font-display text-3xl font-bold text-ink">{stat.value}</p>
+                <p className="text-sm text-ink-muted">{stat.label}</p>
+              </div>
+            </Link>
           );
         })}
-      </div>
+      </section>
 
-      {/* Quick Actions */}
+      {/* Roomy 2-Column Recommended Schemes */}
       <section>
-        <h2 className="mb-3 font-display text-lg font-semibold text-ink">
-          {t.dashboard.quickActions}
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">
+              {t.dashboard.recommended}
+            </h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              A few verified schemes to get you started.
+            </p>
+          </div>
+          <Link to="/app/explore" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+            View all {schemes.length} schemes
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          {recommendedSchemes.slice(0, 4).map(({ scheme, reason, status }) => (
+            <SchemeCard key={scheme.schemeId} scheme={scheme} reason={reason} status={status} />
+          ))}
+        </div>
+      </section>
+
+      {/* Browse by Category (Clean, Spacious Tiles) */}
+      <section>
+        <h2 className="mb-5 font-display text-xl font-bold text-ink sm:text-2xl">
+          {t.dashboard.popularCategories}
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {quickActions.map((act) => {
-            const Icon = act.icon;
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {SCHEME_CATEGORIES.map((cat) => {
+            const meta = CATEGORY_META[cat];
+            const Icon = ICON_MAP[meta.iconName] || ShieldCheck;
+            const count = schemes.filter((s) => s.category === cat).length;
             return (
-              <Link key={act.to} to={act.to} className="card-hover flex items-start gap-3.5 p-4">
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${act.tone}`}>
-                  <Icon className="h-5 w-5" />
+              <Link
+                key={cat}
+                to={`/app/explore?category=${encodeURIComponent(cat)}`}
+                className="card-hover flex items-center gap-4 p-5"
+              >
+                <span
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+                  style={{ backgroundColor: meta.bg, color: meta.color }}
+                >
+                  <Icon className="h-6 w-6" />
                 </span>
-                <div>
-                  <h3 className="font-display text-sm font-semibold text-ink">{act.label}</h3>
-                  <p className="mt-0.5 text-xs text-ink-muted">{act.desc}</p>
+                <div className="min-w-0">
+                  <p className="truncate font-display text-[15px] font-semibold text-ink">{cat}</p>
+                  <p className="text-xs text-ink-subtle">
+                    {count} {language === 'mr' ? 'योजना' : language === 'hi' ? 'योजनाएँ' : 'schemes'}
+                  </p>
                 </div>
               </Link>
             );
@@ -151,140 +198,74 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* Recommended Schemes */}
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold text-ink">{t.dashboard.recommended}</h2>
-          <Link to="/app/find-schemes" className="text-xs font-semibold text-primary hover:underline">
-            Personalize with AI →
-          </Link>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {recommendedSchemes.slice(0, 4).map(({ scheme, reason, status }) => (
-            <SchemeCard key={scheme.schemeId} scheme={scheme} reason={reason} status={status} compact />
-          ))}
-        </div>
-      </section>
-
-      {/* Chart + Categories */}
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div className="card p-5 lg:col-span-3">
-          <h2 className="font-display text-base font-semibold text-ink">
-            {t.dashboard.categoryChart}
-          </h2>
-          <p className="mt-0.5 text-xs text-ink-subtle">
-            Live distribution of verified Central & Maharashtra schemes in SchemeSaathi.
-          </p>
-          <div className="mt-4 h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 8 }}>
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#526258' }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#526258' }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  formatter={(value, _name, props) => [`${value} schemes`, props.payload.fullName]}
-                  contentStyle={{ borderRadius: '12px', borderColor: '#DCE6E1', fontSize: '12px' }}
-                />
-                <Bar dataKey="count" radius={[8, 8, 0, 0]}>
-                  {chartData.map((entry) => (
-                    <Cell key={entry.fullName} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="card p-5 lg:col-span-2">
-          <h2 className="font-display text-base font-semibold text-ink">
-            {t.dashboard.popularCategories}
-          </h2>
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            {SCHEME_CATEGORIES.map((cat) => {
-              const meta = CATEGORY_META[cat];
-              const Icon = ICON_MAP[meta.iconName] || ShieldCheck;
-              const count = schemes.filter((s) => s.category === cat).length;
-              return (
-                <Link
-                  key={cat}
-                  to={`/app/explore?category=${encodeURIComponent(cat)}`}
-                  className="flex items-center gap-2.5 rounded-xl border border-[#E5EDE9] bg-canvas p-2.5 text-xs transition-colors hover:border-primary/40 hover:bg-secondary/35"
-                >
-                  <span
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                    style={{ backgroundColor: meta.bg, color: meta.color }}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-ink">{cat}</p>
-                    <p className="text-[10px] text-ink-subtle">{count} schemes</p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Recently Viewed + Helpful Info */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="card p-5">
-          <div className="mb-3 flex items-center gap-2">
-            <Clock className="h-4 w-4 text-primary" />
-            <h2 className="font-display text-base font-semibold text-ink">
+      {/* Recently Viewed (only shown when user has activity) */}
+      {recentSchemeObjects.length > 0 && (
+        <section className="card p-6 sm:p-7">
+          <div className="mb-4 flex items-center gap-2">
+            <Clock className="h-5 w-5 text-primary" />
+            <h2 className="font-display text-lg font-semibold text-ink">
               {t.dashboard.recentlyViewed}
             </h2>
           </div>
-          {recentSchemeObjects.length === 0 ? (
-            <p className="rounded-xl bg-canvas p-4 text-xs text-ink-muted">
-              {t.dashboard.noRecent}
-            </p>
-          ) : (
-            <ul className="space-y-2.5">
-              {recentSchemeObjects.map(({ scheme, viewedAt }) => (
-                <li key={scheme.schemeId}>
-                  <Link
-                    to={`/app/schemes/${scheme.schemeId}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#E5EDE9] px-3.5 py-2.5 transition-colors hover:border-primary/40 hover:bg-secondary/30"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-ink">{scheme.name}</p>
-                      <p className="text-xs text-ink-subtle">{scheme.category} • {scheme.governmentLevel}</p>
-                    </div>
-                    <span className="shrink-0 text-[11px] text-ink-subtle">{formatDate(viewedAt)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <div className="card p-5">
-          <div className="mb-3 flex items-center gap-2">
-            <Lightbulb className="h-4 w-4 text-accent-dark" />
-            <h2 className="font-display text-base font-semibold text-ink">
-              {t.dashboard.helpfulTips}
-            </h2>
-          </div>
-          <ul className="space-y-2.5">
-            {tips.map((tip, idx) => (
-              <li key={tip} className="flex items-start gap-3 rounded-xl bg-canvas p-3 text-xs leading-relaxed text-ink-muted">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-primary-dark">
-                  {idx + 1}
-                </span>
-                <span>{tip}</span>
-              </li>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {recentSchemeObjects.map(({ scheme, viewedAt }) => (
+              <Link
+                key={scheme.schemeId}
+                to={`/app/schemes/${scheme.schemeId}`}
+                className="flex items-center justify-between gap-3 rounded-2xl bg-canvas px-4 py-3.5 transition-colors hover:bg-secondary/50"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-ink">{scheme.name}</p>
+                  <p className="text-xs text-ink-subtle">{scheme.category}</p>
+                </div>
+                <span className="shrink-0 text-xs text-ink-subtle">{formatDate(viewedAt)}</span>
+              </Link>
             ))}
-          </ul>
-          <p className="mt-3 text-[11px] text-ink-subtle">
-            {language === 'mr'
-              ? 'टीप: डॅशबोर्ड आकडेवारी थेट तुमच्या स्थानिक किंवा MongoDB डेटाशी जोडलेली आहे.'
-              : language === 'hi'
-                ? 'नोट: डैशबोर्ड आँकड़े सीधे आपके वर्तमान एप्लिकेशन डेटा से जुड़े हैं।'
-                : 'Note: Dashboard counts update live from your active application data (local Demo Mode or MongoDB).'}
-          </p>
-        </div>
-      </div>
+          </div>
+        </section>
+      )}
+
+      {/* Optional Collapsible Overview Chart (Keeps Dashboard Clean!) */}
+      <section className="card overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowInsights((prev) => !prev)}
+          className="flex w-full items-center justify-between px-6 py-5 text-left transition-colors hover:bg-canvas/60"
+        >
+          <div className="flex items-center gap-3">
+            <BarChart3 className="h-5 w-5 text-primary" />
+            <span className="font-display text-base font-semibold text-ink">
+              {t.dashboard.categoryChart}
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
+            {showInsights ? 'Hide chart' : 'Show chart'}
+            {showInsights ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </span>
+        </button>
+
+        {showInsights && (
+          <div className="border-t border-[#EDF2EF] px-6 py-6">
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 8 }}>
+                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#526258' }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#526258' }} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    formatter={(value, _name, props) => [`${value} schemes`, props.payload.fullName]}
+                    contentStyle={{ borderRadius: '14px', borderColor: '#E5EDE9', fontSize: '13px' }}
+                  />
+                  <Bar dataKey="count" radius={[10, 10, 0, 0]}>
+                    {chartData.map((entry) => (
+                      <Cell key={entry.fullName} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
