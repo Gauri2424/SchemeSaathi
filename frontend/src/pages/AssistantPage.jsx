@@ -12,9 +12,42 @@ const WELCOME_MESSAGE = {
   mr: 'नमस्कार! मी Saathi आहे. मला केंद्र व महाराष्ट्र शासनाच्या योजना, शिष्यवृत्ती, कागदपत्रे किंवा अर्जाबद्दल काहीही विचारा.',
 };
 
+/**
+ * Lightweight safe formatter for **bold** and *italic* emphasis inside chat bubbles
+ * without using dangerouslySetInnerHTML.
+ */
+function renderFormattedText(text = '') {
+  const lines = String(text).split('\n');
+  return lines.map((line, lineIdx) => {
+    const parts = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+    return (
+      <React.Fragment key={lineIdx}>
+        {parts.map((part, i) => {
+          if (part.startsWith('**') && part.endsWith('**')) {
+            return (
+              <strong key={i} className="font-semibold">
+                {part.slice(2, -2)}
+              </strong>
+            );
+          }
+          if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+            return (
+              <em key={i} className="italic opacity-85">
+                {part.slice(1, -1)}
+              </em>
+            );
+          }
+          return <React.Fragment key={i}>{part}</React.Fragment>;
+        })}
+        {lineIdx < lines.length - 1 ? <br /> : null}
+      </React.Fragment>
+    );
+  });
+}
+
 export default function AssistantPage() {
   const { t, language } = useLanguage();
-  const { backendOnline, aiMode } = useAppData();
+  const { backendOnline } = useAppData();
 
   const [messages, setMessages] = useState(() => {
     try {
@@ -26,11 +59,30 @@ export default function AssistantPage() {
     } catch {
       // ignore
     }
-    return [{ id: 'welcome', role: 'assistant', text: WELCOME_MESSAGE[language] || WELCOME_MESSAGE.en, mode: aiMode, sources: [] }];
+    return [
+      {
+        id: 'welcome',
+        role: 'assistant',
+        text: WELCOME_MESSAGE[language] || WELCOME_MESSAGE.en,
+        sources: [],
+      },
+    ];
   });
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
   const bottomRef = useRef(null);
+
+  // Sync welcome bubble language automatically when user switches EN / HI / MR before chatting
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0].id === 'welcome') {
+        const nextWelcome = WELCOME_MESSAGE[language] || WELCOME_MESSAGE.en;
+        if (prev[0].text === nextWelcome) return prev;
+        return [{ ...prev[0], text: nextWelcome }];
+      }
+      return prev;
+    });
+  }, [language]);
 
   useEffect(() => {
     try {
@@ -58,7 +110,7 @@ export default function AssistantPage() {
             language,
             history: nextHistory.slice(-8).map((m) => ({ role: m.role, text: m.text })),
           })
-        : await new Promise((r) => setTimeout(() => r(localChatRespond(clean, language)), 400));
+        : await new Promise((r) => setTimeout(() => r(localChatRespond(clean, language)), 350));
 
       setMessages((prev) => [
         ...prev,
@@ -66,8 +118,7 @@ export default function AssistantPage() {
           id: `a-${Date.now()}`,
           role: 'assistant',
           text: response.reply,
-          mode: response.mode || 'demo',
-          sources: response.sources || [],
+          sources: Array.isArray(response.sources) ? response.sources : [],
         },
       ]);
     } catch {
@@ -78,8 +129,7 @@ export default function AssistantPage() {
           id: `a-${Date.now()}`,
           role: 'assistant',
           text: fallback.reply,
-          mode: 'demo',
-          sources: fallback.sources || [],
+          sources: Array.isArray(fallback.sources) ? fallback.sources : [],
         },
       ]);
     } finally {
@@ -95,7 +145,14 @@ export default function AssistantPage() {
   };
 
   const clearChat = () => {
-    setMessages([{ id: 'welcome', role: 'assistant', text: WELCOME_MESSAGE[language] || WELCOME_MESSAGE.en, mode: aiMode, sources: [] }]);
+    setMessages([
+      {
+        id: 'welcome',
+        role: 'assistant',
+        text: WELCOME_MESSAGE[language] || WELCOME_MESSAGE.en,
+        sources: [],
+      },
+    ]);
     try {
       localStorage.removeItem('ss_chat_history');
     } catch {
@@ -113,9 +170,7 @@ export default function AssistantPage() {
               <Bot className="h-5 w-5" />
             </span>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-display text-lg font-bold text-ink">{t.assistant.title}</h1>
-              </div>
+              <h1 className="font-display text-lg font-bold text-ink">{t.assistant.title}</h1>
               <p className="text-xs text-ink-subtle">{t.assistant.subtitle}</p>
             </div>
           </div>
@@ -149,7 +204,7 @@ export default function AssistantPage() {
                     : 'bg-white text-ink shadow-[0_1px_6px_rgba(38,51,43,0.06)]'
                 }`}
               >
-                <div className="whitespace-pre-line">{msg.text.replace(/\*\*/g, '')}</div>
+                <div>{renderFormattedText(msg.text)}</div>
 
                 {msg.sources?.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2 border-t border-[#EFF4F1] pt-3">

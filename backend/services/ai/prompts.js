@@ -49,19 +49,22 @@ function buildExplainSchemePrompt({ schemeContext, language }) {
 function buildChatPrompt({ message, history = [], schemesContext, language }) {
   const recent = history
     .slice(-6)
-    .map((m) => `${m.role === 'user' ? 'Citizen' : 'Saathi AI'}: ${m.text}`)
+    .map((m) => `${m.role === 'user' ? 'Citizen' : 'Saathi'}: ${m.text}`)
     .join('\n');
 
   return {
     systemInstruction: buildBaseSystemPrompt(language),
     userPrompt: [
       recent ? `Recent Conversation:\n${recent}\n` : '',
-      'Retrieved Verified Schemes (RAG Context):',
-      schemesContext || 'No specific scheme matched — answer generally using only verified Indian certificate/portal basics.',
+      schemesContext
+        ? `Retrieved Verified Schemes:\n${schemesContext}`
+        : 'Retrieved Verified Schemes: NONE matched this message.',
       '',
-      `Citizen Question: "${message}"`,
+      `Citizen Message: "${message}"`,
       '',
-      'Answer clearly, concisely, and accurately using the verified context above.',
+      schemesContext
+        ? 'Answer clearly, warmly, and concisely using ONLY the verified schemes above.'
+        : 'Do NOT list or invent random schemes. Reply warmly and ask a short clarifying question (e.g., whether they need help with education, farming, women’s support, healthcare, housing, or business loans).',
     ].join('\n'),
   };
 }

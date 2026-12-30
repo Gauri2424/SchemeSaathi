@@ -215,19 +215,63 @@ function scoreScheme(scheme, queryText, profile) {
   return { scheme, score, status, matchReason, missingInformation: gaps };
 }
 
-function retrieveRelevantSchemes(schemes, query, profile = {}, limit = 6) {
+function detectChatIntent(message = '') {
+  const cleaned = maskSensitiveNumbers(message)
+    .toLowerCase()
+    .replace(/[!.,?।:;'"()[\]{}]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!cleaned) return 'greeting';
+
+  // If message mentions any clear scheme/benefit keyword, always treat as scheme query
+  const hasSchemeSignal =
+    /(scheme|yojana|yojna|scholarship|farmer|farming|kisan|crop|student|college|engineering|women|woman|girl|daughter|widow|ladki|sukanya|health|hospital|medical|ayushman|mjpjay|house|housing|home|pmay|awas|loan|mudra|business|startup|vendor|svanidhi|artisan|vishwakarma|cmegp|pension|niradhar|disabled|divyang|lpg|gas|ujjwala|certificate|document|income|domicile|apply|eligib|mahadbt|nsp|ration|योजना|शिष्यवृत्ती|छात्रवृत्ति|शेतकरी|किसान|महिला|मुलगी|आरोग्य|स्वास्थ्य|घरकुल|आवास|कर्ज|ऋण|लोन|पेंशन|उज्ज्वला|दाखला|प्रमाणपत्र|अर्ज|आवेदन)/i.test(
+      cleaned
+    );
+
+  if (hasSchemeSignal) return 'scheme_query';
+
+  if (/^(hi+|hlo+|hey+|heyy+|hello+|namaste|namaskar|hii+ there|hey there|hi there|good\s+(morning|afternoon|evening)|gm|नमस्ते|नमस्कार|हॅलो|हेलो|राम राम|प्रणाम)(\s+(saathi|sir|friend|bot|bro|team))?$/i.test(cleaned)) {
+    return 'greeting';
+  }
+
+  if (/^(how are you|how r u|kaise ho|kasa ahes|kashi ahes|whats up|what's up|sup)$/i.test(cleaned)) {
+    return 'greeting';
+  }
+
+  if (/^(thanks|thank\s*you|thank\s*u|ty|thx|ok|okay|okk+|great|nice|cool|awesome|got it|understood|helpful|धन्यवाद|शुक्रिया|आभार|छान|अच्छा|ठीक आहे|ठीक है)$/i.test(cleaned)) {
+    return 'thanks';
+  }
+
+  if (/^(bye|goodbye|see you|good night|gn|take care|बाय|अलविदा)$/i.test(cleaned)) {
+    return 'bye';
+  }
+
+  if (/^(who are you|what is this|what can you do|help|help me|how to use|tu kon ahes|tum kaun ho|मदत|मदद|सहायता)$/i.test(cleaned)) {
+    return 'help';
+  }
+
+  return 'scheme_query';
+}
+
+function retrieveRelevantSchemes(schemes, query, profile = {}, limit = 6, options = {}) {
+  const { allowFallback = true } = options;
   const { extracted, missingInfo } = extractProfileSignals(query, profile);
   const scored = schemes
     .map((s) => scoreScheme(s, query, extracted))
     .filter((item) => item.score > 12)
     .sort((a, b) => b.score - a.score);
 
-  const selected = (scored.length > 0
-    ? scored
-    : schemes.slice(0, 4).map((s) => scoreScheme(s, query, extracted))
+  const selected = (
+    scored.length > 0
+      ? scored
+      : allowFallback
+        ? schemes.slice(0, 4).map((s) => scoreScheme(s, query, extracted))
+        : []
   ).slice(0, limit);
 
-  return { extracted, missingInfo, selected };
+  return { extracted, missingInfo, selected, matchedCount: scored.length };
 }
 
 function formatSchemeContext(scheme) {
@@ -246,6 +290,7 @@ function formatSchemeContext(scheme) {
 }
 
 module.exports = {
+  detectChatIntent,
   extractProfileSignals,
   retrieveRelevantSchemes,
   formatSchemeContext,

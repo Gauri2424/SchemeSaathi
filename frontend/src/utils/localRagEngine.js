@@ -357,22 +357,114 @@ export function localExplainScheme(scheme, language = 'en') {
   };
 }
 
+function detectLocalIntent(message = '') {
+  const cleaned = maskSensitiveNumbers(message)
+    .toLowerCase()
+    .replace(/[!.,?।:;'"()[\]{}]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!cleaned) return 'greeting';
+
+  const hasSchemeSignal =
+    /(scheme|yojana|yojna|scholarship|farmer|farming|kisan|crop|student|college|engineering|women|woman|girl|daughter|widow|ladki|sukanya|health|hospital|medical|ayushman|mjpjay|house|housing|home|pmay|awas|loan|mudra|business|startup|vendor|svanidhi|artisan|vishwakarma|cmegp|pension|niradhar|disabled|divyang|lpg|gas|ujjwala|certificate|document|income|domicile|apply|eligib|mahadbt|nsp|ration|योजना|शिष्यवृत्ती|छात्रवृत्ति|शेतकरी|किसान|महिला|मुलगी|आरोग्य|स्वास्थ्य|घरकुल|आवास|कर्ज|ऋण|लोन|पेंशन|उज्ज्वला|दाखला|प्रमाणपत्र|अर्ज|आवेदन)/i.test(
+      cleaned
+    );
+
+  if (hasSchemeSignal) return 'scheme_query';
+
+  if (/^(hi+|hlo+|hey+|heyy+|hello+|namaste|namaskar|hii+ there|hey there|hi there|good\s+(morning|afternoon|evening)|gm|नमस्ते|नमस्कार|हॅलो|हेलो|राम राम|प्रणाम)(\s+(saathi|sir|friend|bot|bro|team))?$/i.test(cleaned)) {
+    return 'greeting';
+  }
+  if (/^(how are you|how r u|kaise ho|kasa ahes|kashi ahes|whats up|what's up|sup)$/i.test(cleaned)) {
+    return 'greeting';
+  }
+  if (/^(thanks|thank\s*you|thank\s*u|ty|thx|ok|okay|okk+|great|nice|cool|awesome|got it|understood|helpful|धन्यवाद|शुक्रिया|आभार|छान|अच्छा|ठीक आहे|ठीक है)$/i.test(cleaned)) {
+    return 'thanks';
+  }
+  if (/^(bye|goodbye|see you|good night|gn|take care|बाय|अलविदा)$/i.test(cleaned)) {
+    return 'bye';
+  }
+  if (/^(who are you|what is this|what can you do|help|help me|how to use|tu kon ahes|tum kaun ho|मदत|मदद|सहायता)$/i.test(cleaned)) {
+    return 'help';
+  }
+
+  return 'scheme_query';
+}
+
+const LOCAL_REPLIES = {
+  greeting: {
+    en: 'Hello! I am Saathi. I can help you find Central and Maharashtra government schemes, check documents, and guide you on how to apply.\n\nTell me a little about what you need — for example: scholarships, farmer support, women’s schemes, housing, health cover, or business loans.',
+    hi: 'नमस्ते! मैं Saathi हूँ। मैं केंद्र और महाराष्ट्र सरकार की योजनाएँ खोजने, दस्तावेज़ जानने और आवेदन प्रक्रिया समझने में आपकी मदद कर सकता हूँ।\n\nबताएं आपको किस बारे में मदद चाहिए — छात्रवृत्ति, किसान सहायता, महिला योजनाएँ, आवास, स्वास्थ्य बीमा या व्यवसाय ऋण?',
+    mr: 'नमस्कार! मी Saathi आहे. केंद्र व महाराष्ट्र शासनाच्या योजना शोधणे, कागदपत्रे समजणे आणि अर्ज प्रक्रियेत मी तुमची मदत करू शकतो.\n\nतुम्हाला कशाबद्दल माहिती हवी आहे — शिष्यवृत्ती, शेतकरी मदत, महिला योजना, घरकुल, आरोग्य विमा की व्यवसाय कर्ज?',
+  },
+  thanks: {
+    en: 'You are very welcome! Let me know if you want to check another scheme, eligibility details, or required documents.',
+    hi: 'आपका बहुत स्वागत है! किसी और योजना, पात्रता या दस्तावेज़ों के बारे में पूछना हो तो ज़रूर बताएं।',
+    mr: 'तुमचे खूप स्वागत आहे! दुसऱ्या कोणत्याही योजनेबद्दल, पात्रतेबद्दल किंवा कागदपत्रांबद्दल विचारायचे असल्यास नक्की सांगा.',
+  },
+  bye: {
+    en: 'Goodbye! Whenever you apply, always use official government portals only. Feel free to come back anytime.',
+    hi: 'अलविदा! आवेदन करते समय हमेशा केवल आधिकारिक सरकारी पोर्टल का उपयोग करें। कभी भी फिर से पूछें।',
+    mr: 'पुन्हा भेटूया! अर्ज करताना नेहमी केवळ अधिकृत सरकारी पोर्टलच वापरा. कधीही पुन्हा विचारा.',
+  },
+  help: {
+    en: 'I can help you with:\n• **Finding schemes** (e.g., "scholarships for engineering students in Maharashtra")\n• **Documents needed** (e.g., "documents for income certificate")\n• **How to apply** with official portal links\n\nJust type your question in English, हिंदी, or मराठी!',
+    hi: 'मैं आपकी इन बातों में मदद कर सकता हूँ:\n• **योजनाएँ खोजना** (जैसे: "छात्रों के लिए छात्रवृत्ति")\n• **ज़रूरी दस्तावेज़** (जैसे: "आय प्रमाण पत्र के दस्तावेज़")\n• **आवेदन प्रक्रिया** और आधिकारिक पोर्टल लिंक\n\nअपना सवाल हिंदी, अंग्रेज़ी या मराठी में लिखें!',
+    mr: 'मी तुम्हाला यात मदत करू शकतो:\n• **योजना शोधणे** (उदा.: "अभियांत्रिकी विद्यार्थ्यांसाठी शिष्यवृत्ती")\n• **आवश्यक कागदपत्रे** (उदा.: "उत्पन्नाच्या दाखल्याची कागदपत्रे")\n• **अर्ज प्रक्रिया** आणि अधिकृत पोर्टल लिंक\n\nतुमचा प्रश्न मराठी, हिंदी किंवा इंग्रजीत लिहा!',
+  },
+  clarify: {
+    en: 'I did not find an exact scheme match for that message yet. Could you tell me a bit more — for example, are you looking for **education scholarships**, **farmer support**, **women’s schemes**, **housing**, **healthcare**, or **business/employment loans**?',
+    hi: 'मुझे इस संदेश से जुड़ी कोई सटीक योजना नहीं मिली। थोड़ा और बताएं — क्या आप **छात्रवृत्ति**, **किसान सहायता**, **महिला योजनाएँ**, **आवास**, **स्वास्थ्य बीमा** या **व्यवसाय ऋण** के बारे में जानना चाहते हैं?',
+    mr: 'या संदेशाशी जुळणारी अचूक योजना अजून सापडली नाही. थोडे अधिक सांगा — तुम्हाला **शिष्यवृत्ती**, **शेतकरी मदत**, **महिला योजना**, **घरकुल**, **आरोग्य विमा** की **व्यवसाय कर्जा**बद्दल माहिती हवी आहे?',
+  },
+};
+
 export function localChatRespond(message = '', language = 'en') {
+  const intent = detectLocalIntent(message);
+  if (intent !== 'scheme_query') {
+    return {
+      mode: 'demo',
+      reply: LOCAL_REPLIES[intent]?.[language] || LOCAL_REPLIES[intent]?.en || LOCAL_REPLIES.greeting.en,
+      sources: [],
+    };
+  }
+
   const text = maskSensitiveNumbers(message).toLowerCase();
 
-  // Specific FAQ: income certificate documents
+  // Specific FAQ: income / domicile certificate documents
   if (/(income certificate|आय प्रमाण|उत्पन्नाचा दाखला)/i.test(text)) {
     const replies = {
-      en: 'To obtain an **Income Certificate** in Maharashtra (commonly via **Aaple Sarkar** / Setu Kendra / Tehsildar Office), you typically need:\n\n1. Identity proof (Aadhaar Card / Voter ID)\n2. Address proof (Ration Card / Electricity Bill)\n3. Proof of income (Talathi report / Salary slips / Form 16 / Self-declaration affidavit)\n4. Passport-size photograph\n\nOfficial Maharashtra portal: https://aaplesarkar.mahaonline.gov.in\n\n*Confirm exact district checklists on Aaple Sarkar before visiting.*',
-      hi: '**आय प्रमाण पत्र** बनवाने के लिए (महाराष्ट्र में **आपले सरकार** / सेतु केंद्र / तहसीलदार कार्यालय के माध्यम से) सामान्यतः ये दस्तावेज़ लगते हैं:\n\n1. पहचान प्रमाण (आधार कार्ड / वोटर आईडी)\n2. पता प्रमाण (राशन कार्ड / बिजली बिल)\n3. आय का प्रमाण (तलाठी रिपोर्ट / वेतन पर्ची / स्व-घोषणा पत्र)\n4. पासपोर्ट आकार का फोटो\n\nआधिकारिक पोर्टल: https://aaplesarkar.mahaonline.gov.in',
-      mr: '**उत्पन्नाचा दाखला** काढण्यासाठी (महाराष्ट्रात **आपले सरकार** / सेतू केंद्र / तहसीलदार कार्यालय) साधारणपणे पुढील कागदपत्रे लागतात:\n\n1. ओळखपत्र (आधार कार्ड / मतदान ओळखपत्र)\n2. पत्त्याचा पुरावा (रेशन कार्ड / वीज बिल)\n3. उत्पन्नाचा पुरावा (तलाठी अहवाल / पगार स्लिप / स्वयंघोषणापत्र)\n4. पासपोर्ट फोटो\n\nअधिकृत पोर्टल: https://aaplesarkar.mahaonline.gov.in',
+      en: 'To obtain an **Income Certificate** in Maharashtra (via **Aaple Sarkar** / Setu Kendra / Tehsildar Office), you typically need:\n\n• Identity proof (Aadhaar Card / Voter ID)\n• Address proof (Ration Card / Electricity Bill)\n• Proof of income (Talathi report / Salary slips / Form 16 / Self-declaration)\n• Passport-size photograph\n\nOfficial portal: https://aaplesarkar.mahaonline.gov.in',
+      hi: '**आय प्रमाण पत्र** बनवाने के लिए (महाराष्ट्र में **आपले सरकार** / सेतु केंद्र / तहसीलदार कार्यालय) सामान्यतः ये दस्तावेज़ लगते हैं:\n\n• पहचान प्रमाण (आधार कार्ड / वोटर आईडी)\n• पता प्रमाण (राशन कार्ड / बिजली बिल)\n• आय का प्रमाण (तलाठी रिपोर्ट / वेतन पर्ची / स्व-घोषणा पत्र)\n• पासपोर्ट आकार का फोटो\n\nआधिकारिक पोर्टल: https://aaplesarkar.mahaonline.gov.in',
+      mr: '**उत्पन्नाचा दाखला** काढण्यासाठी (महाराष्ट्रात **आपले सरकार** / सेतू केंद्र / तहसीलदार कार्यालय) साधारणपणे पुढील कागदपत्रे लागतात:\n\n• ओळखपत्र (आधार कार्ड / मतदान ओळखपत्र)\n• पत्त्याचा पुरावा (रेशन कार्ड / वीज बिल)\n• उत्पन्नाचा पुरावा (तलाठी अहवाल / पगार स्लिप / स्वयंघोषणापत्र)\n• पासपोर्ट फोटो\n\nअधिकृत पोर्टल: https://aaplesarkar.mahaonline.gov.in',
     };
     return { mode: 'demo', reply: replies[language] || replies.en, sources: [{ name: 'Aaple Sarkar Portal', url: 'https://aaplesarkar.mahaonline.gov.in' }] };
   }
 
-  // Otherwise run RAG retrieval across verified schemes
-  const { recommendations } = localFindSchemes({ query: message, language });
-  const top = recommendations.slice(0, 3);
+  if (/(domicile certificate|निवास प्रमाण|अधिवास|डोमिसाईल)/i.test(text)) {
+    const replies = {
+      en: 'To obtain a **Domicile Certificate** in Maharashtra (via **Aaple Sarkar** / Setu Kendra), you typically need:\n\n• Identity & age proof (Birth Certificate / School Leaving Certificate / Aadhaar)\n• Residence proof (Ration Card / Electricity Bill / Tax receipt)\n• Self-declaration & passport-size photo\n\nOfficial portal: https://aaplesarkar.mahaonline.gov.in',
+      hi: '**निवास / डोमिसाइल प्रमाण पत्र** के लिए (महाराष्ट्र में आपले सरकार / सेतु केंद्र) सामान्यतः जन्म/स्कूल छोड़ने का प्रमाण पत्र, पहचान पत्र, निवास प्रमाण (राशन कार्ड / बिजली बिल), स्व-घोषणा और फोटो लगता है।\n\nआधिकारिक पोर्टल: https://aaplesarkar.mahaonline.gov.in',
+      mr: '**अधिवास (डोमिसाईल) दाखल्या**साठी (आपले सरकार / सेतू केंद्र) साधारणपणे जन्म दाखला/शाळा सोडल्याचा दाखला, ओळखपत्र, रहिवाशी पुरावा (रेशन कार्ड / वीज बिल), स्वयंघोषणापत्र आणि फोटो लागतो.\n\nअधिकृत पोर्टल: https://aaplesarkar.mahaonline.gov.in',
+    };
+    return { mode: 'demo', reply: replies[language] || replies.en, sources: [{ name: 'Aaple Sarkar Portal', url: 'https://aaplesarkar.mahaonline.gov.in' }] };
+  }
+
+  // Strict threshold retrieval (no blind fallback dumping first 4 schemes!)
+  const { extracted } = extractProfileSignals(message, {});
+  const scored = VERIFIED_SCHEMES.map((scheme) => scoreAndAssessScheme(scheme, message, extracted))
+    .filter((item) => item.score > 12)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  if (scored.length === 0) {
+    return {
+      mode: 'demo',
+      reply: LOCAL_REPLIES.clarify[language] || LOCAL_REPLIES.clarify.en,
+      sources: [],
+    };
+  }
 
   const header =
     language === 'hi'
@@ -388,7 +480,7 @@ export function localChatRespond(message = '', language = 'en') {
         ? '\n\n*ही प्राथमिक माहिती आहे — अंतिम पात्रता नेहमी अधिकृत सरकारी पोर्टलवर तपासा.*'
         : '\n\n*Preliminary guidance only — final eligibility is decided by the concerned government department.*';
 
-  const body = top
+  const body = scored
     .map(
       (r, idx) =>
         `\n\n**${idx + 1}. ${r.scheme.name}** (${r.scheme.governmentLevel})\n• ${r.scheme.shortBenefit}\n• Official link: ${r.scheme.officialApplicationUrl}`
@@ -398,6 +490,6 @@ export function localChatRespond(message = '', language = 'en') {
   return {
     mode: 'demo',
     reply: `${header}${body}${footer}`,
-    sources: top.map((r) => ({ name: r.scheme.name, url: r.scheme.officialApplicationUrl, schemeId: r.scheme.schemeId })),
+    sources: scored.map((r) => ({ name: r.scheme.name, url: r.scheme.officialApplicationUrl, schemeId: r.scheme.schemeId })),
   };
 }
